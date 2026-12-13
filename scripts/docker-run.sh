@@ -9,4 +9,4 @@ docker run -d \
     -e FACIALYTICS_MAX_DETECTED_FACES=10 \
     -e FACIALYTICS_OPENCV_BACKEND_ID=0 \
     -e FACIALYTICS_OPENCV_TARGET_ID=0 \
-    face-recognition:latest
+    facialytics:latest

@@ -1,11 +1,11 @@
 package api
 
 import (
-	"face-recognition/internal/core"
 	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/timzten/facialytics/internal/core"
 )
 
 type HandlerImpl struct{}

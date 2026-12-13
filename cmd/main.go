@@ -1,12 +1,12 @@
 package main
 
 import (
-	"face-recognition/internal/api"
-	"face-recognition/internal/config"
-	"face-recognition/internal/generated"
 	"fmt"
 
 	"github.com/gin-gonic/gin"
+	"github.com/timzten/facialytics/internal/api"
+	"github.com/timzten/facialytics/internal/config"
+	"github.com/timzten/facialytics/internal/generated"
 )
 
 func main() {

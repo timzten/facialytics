@@ -1,10 +1,10 @@
 package api
 
 import (
-	"face-recognition/internal/config"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/timzten/facialytics/internal/config"
 )
 
 func AuthMiddleware() gin.HandlerFunc {

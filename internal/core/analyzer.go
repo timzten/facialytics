@@ -1,13 +1,13 @@
 package core
 
 import (
-	"face-recognition/internal/config"
-	"face-recognition/internal/generated"
 	"fmt"
 	"image"
 	"io"
 	"mime/multipart"
 
+	"github.com/timzten/facialytics/internal/config"
+	"github.com/timzten/facialytics/internal/generated"
 	"gocv.io/x/gocv"
 )
 

@@ -1,4 +1,4 @@
-FROM gocv/opencv:4.10.0 AS build
+FROM gocv/opencv:4.13.0 AS build
 
 WORKDIR /build
 
@@ -14,7 +14,7 @@ COPY . .
 RUN go build -o /build/bin/server ./cmd
 
 
-FROM gocv/opencv:4.10.0 AS runtime
+FROM gocv/opencv:4.13.0 AS runtime
 
 WORKDIR /app
 
