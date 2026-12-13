@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: Facialytics API
+  description: API for detecting and analyzing faces in images.
+  version: 1.0.0
+security:
+  - ApiKeyAuth: []
+paths:
+  /analyze-image:
+    post:
+      summary: Analyzes an image for faces
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: The image file to upload (JPEG or PNG).
+              required:
+                - image
+      responses:
+        '200':
+          description: Successful analysis. Returns an array of detected faces.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FaceDetectionResult'
+        '400':
+          description: Invalid input or unsupported image format.
+        '401':
+          description: Missing or invalid API key.
+        '500':
+          description: Internal server error during image processing.
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    FaceDetectionResult:
+      type: object
+      required:
+        - boundingBox
+        - rightEye
+        - leftEye
+        - nose
+        - rightMouthCorner
+        - leftMouthCorner
+        - score
+        - embedding
+      properties:
+        boundingBox:
+          type: array
+          description: "Bounding box coordinates of the detected face formatted as [xmin, ymin, xmax, ymax] in pixels."
+          items:
+            type: number
+            format: float
+          minItems: 4
+          maxItems: 4
+          example: [427.53, 218.61, 608.21, 461.34]
+        rightEye:
+          type: array
+          description: "2D coordinates [x, y] of the center of the right eye from the image viewer's perspective."
+          items:
+            type: number
+            format: float
+          minItems: 2
+          maxItems: 2
+          example: [481.12, 292.45]
+        leftEye:
+          type: array
+          description: "2D coordinates [x, y] of the center of the left eye from the image viewer's perspective."
+          items:
+            type: number
+            format: float
+          minItems: 2
+          maxItems: 2
+          example: [558.34, 289.87]
+        nose:
+          type: array
+          description: "2D coordinates [x, y] of the nose tip."
+          items:
+            type: number
+            format: float
+          minItems: 2
+          maxItems: 2
+          example: [520.67, 345.18]
+        rightMouthCorner:
+          type: array
+          description: "2D coordinates [x, y] of the right mouth corner from the image viewer's perspective."
+          items:
+            type: number
+            format: float
+          minItems: 2
+          maxItems: 2
+          example: [490.45, 412.30]
+        leftMouthCorner:
+          type: array
+          description: "2D coordinates [x, y] of the left mouth corner from the image viewer's perspective."
+          items:
+            type: number
+            format: float
+          minItems: 2
+          maxItems: 2
+          example: [552.89, 410.75]
+        score:
+          type: number
+          format: float
+          description: "Confidence score of the face detection ranging from 0.0 to 1.0."
+          minimum: 0.0
+          maximum: 1.0
+          example: 0.94
+        embedding:
+          type: array
+          description: "Facial feature embedding vector used for face matching and recognition."
+          items:
+            type: number
+            format: float
+          example: [-0.0423, 0.1156, 0.0891, -0.2104, 0.0342]

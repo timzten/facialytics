@@ -1,0 +1,12 @@
+#! /usr/bin/bash
+
+docker run -d \
+    -p 8081:8081 \
+    -e FACIALYTICS_PORT=8081 \
+    -e FACIALYTICS_API_KEY=12345 \
+    -e FACIALYTICS_SCORE_THRESHOLD=0.8 \
+    -e FACIALYTICS_NMS_THRESHOLD=0.3 \
+    -e FACIALYTICS_MAX_DETECTED_FACES=10 \
+    -e FACIALYTICS_OPENCV_BACKEND_ID=0 \
+    -e FACIALYTICS_OPENCV_TARGET_ID=0 \
+    face-recognition:latest
