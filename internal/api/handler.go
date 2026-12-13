@@ -8,7 +8,13 @@ import (
 	"github.com/timzten/facialytics/internal/core"
 )
 
-type HandlerImpl struct{}
+type HandlerImpl struct {
+	analyzer *core.Analyzer
+}
+
+func NewHandler(analyzer *core.Analyzer) *HandlerImpl {
+	return &HandlerImpl{analyzer: analyzer}
+}
 
 func (h *HandlerImpl) PostAnalyzeImage(c *gin.Context) {
 	fileHeader, err := c.FormFile("image")
@@ -23,9 +29,13 @@ func (h *HandlerImpl) PostAnalyzeImage(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to open uploaded file"})
 		return
 	}
-	defer file.Close()
+	defer func() {
+		if err := file.Close(); err != nil {
+			log.Printf("error closing uploaded image: %v", err)
+		}
+	}()
 
-	results, err := core.NewAnalyzer().Analyze(file)
+	results, err := h.analyzer.Analyze(file)
 
 	if err != nil {
 		log.Printf("error analyzing image: %v", err)

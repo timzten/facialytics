@@ -6,6 +6,7 @@ import (
 	"image"
 	"io"
 	"mime/multipart"
+	"sync"
 
 	"github.com/timzten/facialytics/internal/config"
 	"github.com/timzten/facialytics/internal/generated"
@@ -40,13 +41,26 @@ const (
 	faceColScore         = 14
 )
 
-type Analyzer struct{}
+type Analyzer struct {
+	mutex      sync.Mutex
+	detector   gocv.FaceDetectorYN
+	recognizer gocv.FaceRecognizerSF
+}
 
 func NewAnalyzer() *Analyzer {
-	return &Analyzer{}
+	detector := newFaceDetector(image.Pt(320, 320))
+	recognizer := newFaceRecognizer()
+
+	return &Analyzer{
+		detector:   detector,
+		recognizer: recognizer,
+	}
 }
 
 func (a *Analyzer) Analyze(file multipart.File) (results []generated.FaceDetectionResult, retErr error) {
+	a.mutex.Lock()
+	defer a.mutex.Unlock()
+
 	img, err := decodeImage(file)
 	if err != nil {
 		return nil, err
@@ -57,8 +71,7 @@ func (a *Analyzer) Analyze(file multipart.File) (results []generated.FaceDetecti
 		}
 	}()
 
-	detector := newFaceDetector(image.Pt(img.Cols(), img.Rows()))
-	defer detector.Close()
+	a.detector.SetInputSize(image.Pt(img.Cols(), img.Rows()))
 
 	faces := gocv.NewMat()
 	defer func() {
@@ -67,12 +80,17 @@ func (a *Analyzer) Analyze(file multipart.File) (results []generated.FaceDetecti
 		}
 	}()
 
-	detector.Detect(img, &faces)
+	a.detector.Detect(img, &faces)
 
-	recognizer := newFaceRecognizer()
-	defer recognizer.Close()
+	return buildFaceResults(img, faces, a.recognizer)
+}
 
-	return buildFaceResults(img, faces, recognizer)
+func (a *Analyzer) Close() {
+	a.mutex.Lock()
+	defer a.mutex.Unlock()
+
+	a.detector.Close()
+	a.recognizer.Close()
 }
 
 func decodeImage(file multipart.File) (gocv.Mat, error) {
