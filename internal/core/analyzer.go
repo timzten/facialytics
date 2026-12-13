@@ -1,6 +1,7 @@
 package core
 
 import (
+	"errors"
 	"fmt"
 	"image"
 	"io"
@@ -45,18 +46,26 @@ func NewAnalyzer() *Analyzer {
 	return &Analyzer{}
 }
 
-func (a *Analyzer) Analyze(file multipart.File) ([]generated.FaceDetectionResult, error) {
+func (a *Analyzer) Analyze(file multipart.File) (results []generated.FaceDetectionResult, retErr error) {
 	img, err := decodeImage(file)
 	if err != nil {
 		return nil, err
 	}
-	defer img.Close()
+	defer func() {
+		if closeErr := img.Close(); closeErr != nil {
+			retErr = errors.Join(retErr, fmt.Errorf("failed to close decoded image: %w", closeErr))
+		}
+	}()
 
 	detector := newFaceDetector(image.Pt(img.Cols(), img.Rows()))
 	defer detector.Close()
 
 	faces := gocv.NewMat()
-	defer faces.Close()
+	defer func() {
+		if closeErr := faces.Close(); closeErr != nil {
+			retErr = errors.Join(retErr, fmt.Errorf("failed to close face detections: %w", closeErr))
+		}
+	}()
 
 	detector.Detect(img, &faces)
 
@@ -144,17 +153,29 @@ func buildFaceResults(img gocv.Mat, faces gocv.Mat, recognizer gocv.FaceRecogniz
 	return results, nil
 }
 
-func extractEmbedding(img gocv.Mat, faces gocv.Mat, recognizer gocv.FaceRecognizerSF, row int) ([]float32, error) {
+func extractEmbedding(img gocv.Mat, faces gocv.Mat, recognizer gocv.FaceRecognizerSF, row int) (embedding []float32, retErr error) {
 	faceRow := faces.Row(row)
-	defer faceRow.Close()
+	defer func() {
+		if closeErr := faceRow.Close(); closeErr != nil {
+			retErr = errors.Join(retErr, fmt.Errorf("failed to close face row: %w", closeErr))
+		}
+	}()
 
 	aligned := gocv.NewMat()
-	defer aligned.Close()
+	defer func() {
+		if closeErr := aligned.Close(); closeErr != nil {
+			retErr = errors.Join(retErr, fmt.Errorf("failed to close aligned face: %w", closeErr))
+		}
+	}()
 
 	recognizer.AlignCrop(img, faceRow, &aligned)
 
 	feature := gocv.NewMat()
-	defer feature.Close()
+	defer func() {
+		if closeErr := feature.Close(); closeErr != nil {
+			retErr = errors.Join(retErr, fmt.Errorf("failed to close face feature: %w", closeErr))
+		}
+	}()
 
 	recognizer.Feature(aligned, &feature)
 
