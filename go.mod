@@ -5,7 +5,7 @@ go 1.26.10
 require (
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/gin-gonic/gin v1.12.0
-	github.com/oapi-codegen/runtime v1.10.0
+	github.com/oapi-codegen/runtime v1.10.1
 	gocv.io/x/gocv v0.43.0
 )
 
